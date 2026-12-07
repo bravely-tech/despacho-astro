@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { copyFor } from '../content/copy';
+import { routePath } from '../lib/i18n';
+import { SITE } from '../config/site';
+import { isDemoIntake } from '../lib/intake';
+
+const locale = 'en' as const;
+const copy = copyFor(locale);
+const path = routePath('thanks', locale);
+const demo = isDemoIntake(SITE.intake);
+---
+<Base locale={locale} path={path} title={copy.thanks.title}>
+  <Header locale={locale} path={path} />
+  <!-- scroll-mt matches --header-h (global.css) exactly, for the skip-link target too -->
+  <main id="main-content" class="mx-auto max-w-5xl scroll-mt-[var(--header-h)] px-5 py-24">
+    <h1 class="font-display text-3xl tracking-[-0.02em]">{copy.thanks.title}</h1>
+    <p class="mt-4 max-w-xl text-ink-muted">{copy.thanks.body}</p>
+    {demo && (
+      <aside class="mt-6 max-w-xl rounded-lg border border-rule bg-accent-wash px-5 py-4">
+        <p class="font-label text-[0.6875rem] uppercase tracking-[0.14em] text-accent">{copy.thanks.demoNotice.label}</p>
+        <p class="mt-1.5 text-sm text-ink-muted">{copy.thanks.demoNotice.body}</p>
+      </aside>
+    )}
+    <a href={routePath('home', locale)} class="mt-8 inline-block text-accent underline underline-offset-4">
+      {copy.thanks.back}
+    </a>
+  </main>
+  <Footer locale={locale} />
+</Base>

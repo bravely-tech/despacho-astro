@@ -1,0 +1,68 @@
+---
+import { SITE } from '../config/site';
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = copyFor(locale);
+
+// Nothing else ties these two arrays together — SITE.images.logos is
+// locale-invariant config, copy.trust.logoAlts is per-locale translated copy.
+// A length mismatch drops the `alt` attribute entirely rather than failing
+// the build, which is a WCAG 1.1.1 violation, not a missed nicety.
+if (SITE.images.logos.length !== copy.trust.logoAlts.length) {
+  throw new Error(
+    `SITE.images.logos (${SITE.images.logos.length} entries, src/config/site.ts) and ` +
+      `copy.trust.logoAlts (${copy.trust.logoAlts.length} entries, src/content/copy.${locale}.ts) ` +
+      `must have the same length — TrustSignals pairs them by index.`,
+  );
+}
+---
+<!-- scroll-mt matches --header-h (global.css) exactly, so the section's top
+     border lands flush against the header's bottom border instead of a gap. -->
+<section id="trust" class="scroll-mt-[var(--header-h)] border-t border-rule bg-accent-wash">
+  <div class="mx-auto max-w-5xl px-5 py-14">
+    <h2 class="font-display text-2xl tracking-[-0.02em]">{copy.trust.title}</h2>
+    {/* Marks are sized to guarantee four fit on one row at 390px (the
+        narrowest supported width) with room to spare for a fifth — a buyer's
+        logo count is their own business, not something this layout should
+        break on. justify-between spreads whatever count is supplied evenly
+        instead of left-packing, so two logos don't look stranded and a
+        wrapped row (five or more) doesn't orphan a single mark on its own
+        line. sm+ reverts to the original left-packed row — desktop has
+        ample width and doesn't need the same treatment. */}
+    <ul class="mt-7 flex flex-wrap items-center justify-between gap-3 sm:justify-start sm:gap-8">
+      {SITE.images.logos.map((src, index) => (
+        <li>
+          <img
+            src={src}
+            alt={copy.trust.logoAlts[index]}
+            width="140"
+            height="32"
+            loading="lazy"
+            decoding="async"
+            class="h-4 w-auto sm:h-7"
+          />
+        </li>
+      ))}
+    </ul>
+    <ul class="mt-11 grid gap-8 sm:grid-cols-2">
+      {copy.trust.quotes.map((testimonial) => (
+        <li>
+          <figure>
+            <blockquote class="font-display text-lg leading-snug">
+              <p>&ldquo;{testimonial.quote}&rdquo;</p>
+            </blockquote>
+            <figcaption class="mt-3 font-label text-[0.625rem] uppercase tracking-[0.14em] text-ink-muted">
+              {testimonial.name} · {testimonial.detail}
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

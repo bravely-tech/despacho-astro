@@ -1,0 +1,25 @@
+---
+import { otherLocale, routeKeyFromPath, routePath, type Locale } from '../lib/i18n';
+import { copyFor } from '../content/copy';
+
+interface Props {
+  locale: Locale;
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const copy = copyFor(locale);
+const target = otherLocale(locale);
+// An unknown path (the 404 page) has no counterpart, so fall back to home
+// rather than linking the visitor to a second 404 in the other language.
+const key = routeKeyFromPath(path) ?? 'home';
+---
+<a
+  href={routePath(key, target)}
+  hreflang={target}
+  lang={target}
+  rel="alternate"
+  class="whitespace-nowrap text-xs text-ink-muted underline decoration-rule underline-offset-4 hover:text-ink sm:text-sm"
+>
+  {copy.localeSwitch.label}
+</a>

@@ -1,0 +1,51 @@
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/figtree';
+
+/* Chambers: warm paper, modern serif, oxblood. Editorial and austere —
+   authority from typesetting rather than decoration. Default theme. */
+[data-theme='chambers'] {
+  --surface: #f7f4ee;
+  --surface-raised: #fffdf8;
+  --ink: #16130f;
+  --ink-muted: #6b6257;
+  --rule: #d8d0c2;
+  --accent: #8a2b2b;
+  --accent-ink: #f7f4ee;
+  --accent-wash: #f0e7e0;
+  --focus: #8a2b2b;
+  --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
+  --font-text: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-label: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Consulta: cool near-white, humanist sans, sage-teal. Calm and clinical,
+   for practices where lowering anxiety matters more than projecting status. */
+[data-theme='consulta'] {
+  --surface: #fbfcfc;
+  --surface-raised: #ffffff;
+  --ink: #16242b;
+  --ink-muted: #4c6873;
+  --rule: #e2eaec;
+  --accent: #276054;
+  --accent-ink: #ffffff;
+  --accent-wash: #e4f0ee;
+  --focus: #276054;
+  --font-display: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-text: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-label: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
+  --font-label: var(--font-label);
+}

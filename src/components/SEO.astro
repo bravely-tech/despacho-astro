@@ -1,0 +1,36 @@
+---
+import { canonicalFor, alternatesFor } from '../lib/seo';
+import { warnIfDemoSiteUrl } from '../lib/site';
+import { routeKeyFromPath } from '../lib/i18n';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  title: string;
+  description: string;
+}
+
+const { locale, path, title, description } = Astro.props;
+warnIfDemoSiteUrl(Astro.site!);
+const canonical = canonicalFor(Astro.site!, path);
+const key = routeKeyFromPath(path);
+const alternates = key ? alternatesFor(key) : [];
+const ogImage = new URL('/og.png', Astro.site!).href;
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{alternates.map(({ locale: alt, href }) => (
+  <link rel="alternate" hreflang={alt} href={canonicalFor(Astro.site!, href)} />
+))}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content={locale === 'es' ? 'es_ES' : 'en_US'} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={ogImage} />

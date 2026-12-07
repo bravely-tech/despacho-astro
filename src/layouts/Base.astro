@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+import SEO from '../components/SEO.astro';
+import DemoBanner from '../components/DemoBanner.astro';
+import { SITE } from '../config/site';
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  title?: string;
+  description?: string;
+}
+
+const { locale, path, title, description } = Astro.props;
+const copy = copyFor(locale);
+---
+<!doctype html>
+<html lang={locale} data-theme={SITE.theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <SEO
+      locale={locale}
+      path={path}
+      title={title ?? copy.meta.title}
+      description={description ?? copy.meta.description}
+    />
+  </head>
+  <body class="bg-surface text-ink font-text antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-5 focus:z-30 focus:border focus:border-rule focus:bg-surface-raised focus:px-4 focus:py-2.5 focus:text-ink"
+    >
+      {copy.skipLink.label}
+    </a>
+    <DemoBanner locale={locale} />
+    <slot />
+  </body>
+</html>

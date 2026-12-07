@@ -1,0 +1,19 @@
+---
+import { SITE } from '../config/site';
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = copyFor(locale);
+const year = new Date().getFullYear();
+---
+<footer class="mt-20 border-t border-rule">
+  <div class="mx-auto max-w-5xl space-y-2 px-5 py-8 text-sm text-ink-muted">
+    <p>© {year} {SITE.name}. {copy.footer.rights}</p>
+    <p class="text-xs">{copy.footer.attorneyAdvertising}</p>
+  </div>
+</footer>

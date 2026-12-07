@@ -1,0 +1,26 @@
+---
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = copyFor(locale);
+---
+<section class="mx-auto max-w-5xl px-5 pt-16 pb-14">
+  <p class="font-label text-[0.6875rem] uppercase tracking-[0.18em] text-accent">
+    {copy.hero.credential}
+  </p>
+  <h1 class="mt-4 max-w-2xl font-display text-4xl leading-[1.12] tracking-[-0.02em] sm:text-5xl">
+    {copy.hero.title}
+  </h1>
+  <p class="mt-5 max-w-xl leading-relaxed text-ink-muted">{copy.hero.body}</p>
+  <a
+    href="#contact"
+    class="mt-8 inline-block bg-accent px-6 py-3 font-label text-xs uppercase tracking-[0.1em] text-accent-ink"
+  >
+    {copy.hero.cta}
+  </a>
+</section>

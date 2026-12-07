@@ -1,0 +1,121 @@
+---
+import { SITE } from '../config/site';
+import { assertIntakeConfig, isDemoIntake, warnIfDemoIntake } from '../lib/intake';
+import { copyFor } from '../content/copy';
+import { routePath, type Locale } from '../lib/i18n';
+import type { ServicePair } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  services: ServicePair[];
+}
+
+const { locale, services } = Astro.props;
+const copy = copyFor(locale);
+const intake = SITE.intake;
+
+assertIntakeConfig(intake);
+warnIfDemoIntake(intake);
+
+const demo = isDemoIntake(intake);
+const thanks = routePath('thanks', locale);
+const action = demo ? thanks : intake.action;
+const method = demo ? 'GET' : intake.method;
+const field = intake.fields;
+// SITE.intake.redirectField names the field, but the URL can't live in that
+// same locale-invariant config — a Spanish submission redirecting to the
+// English thanks page would be the wrong ending to the one flow where
+// Spanish isn't a bolted-on translation. Computed here, per render, so each
+// locale's form points at its own thanks route. Demo mode never submits to
+// a provider — it already navigates to `thanks` directly above — so there's
+// nothing to redirect and the field is skipped entirely.
+const redirectUrl = !demo && intake.redirectField ? new URL(thanks, Astro.site!).href : null;
+---
+<!-- scroll-mt matches --header-h (global.css) exactly, so the section's top
+     border lands flush against the header's bottom border instead of a gap. -->
+<section id="contact" class="scroll-mt-[var(--header-h)] border-t border-rule">
+  <div class="mx-auto max-w-5xl px-5 py-14">
+    <h2 class="font-display text-2xl tracking-[-0.02em]">{copy.contact.title}</h2>
+    <p class="mt-3 max-w-xl text-ink-muted">{copy.contact.body}</p>
+
+    <form action={action} method={method} class="mt-8 grid max-w-xl gap-5">
+      {!demo && Object.entries(intake.hidden).map(([name, value]) => (
+        <input type="hidden" name={name} value={value} />
+      ))}
+
+      {redirectUrl && <input type="hidden" name={intake.redirectField} value={redirectUrl} />}
+
+      {/* Honeypot. Off-screen rather than display:none (which some bots skip
+          past), tabindex="-1" so it never enters the tab order, and
+          aria-hidden so assistive tech never announces it — a human using
+          either input method can't reach it, so anything that fills it in
+          is automated. Field name comes from intake.honeypotField — only a
+          name a provider recognizes gets the field filtered out of your
+          notifications rather than forwarded as a blank row; see
+          docs/integrations.md. */}
+      <div class="absolute left-[-9999px]" aria-hidden="true">
+        <label>
+          <span>Company</span>
+          <input type="text" name={intake.honeypotField} tabindex="-1" autocomplete="off" />
+        </label>
+      </div>
+
+      {/* Demo mode is method="GET" — a static host cannot accept a POST to
+          /thanks/ — so any named field would be serialised into the query
+          string: browser history, host access logs, analytics tools that
+          record full URLs. A buyer can deploy the demo publicly before wiring
+          a provider, so these five fields carry no name in demo mode. Native
+          validation (required, type=email, maxlength) still runs on an
+          unnamed field; only the value stops being submitted. Don't add names
+          back here without also losing the GET leak. */}
+      <label class="grid gap-1.5">
+        <span class="font-label text-[0.6875rem] uppercase tracking-[0.14em] text-ink-muted">{copy.contact.labels.name}</span>
+        <input type="text" name={demo ? undefined : field.name} required autocomplete="name"
+          class="border border-rule bg-surface-raised px-3 py-2.5 text-ink" />
+      </label>
+
+      <label class="grid gap-1.5">
+        <span class="font-label text-[0.6875rem] uppercase tracking-[0.14em] text-ink-muted">{copy.contact.labels.email}</span>
+        <input type="email" name={demo ? undefined : field.email} required autocomplete="email"
+          class="border border-rule bg-surface-raised px-3 py-2.5 text-ink" />
+      </label>
+
+      <label class="grid gap-1.5">
+        <span class="font-label text-[0.6875rem] uppercase tracking-[0.14em] text-ink-muted">{copy.contact.labels.phone}</span>
+        <input type="tel" name={demo ? undefined : field.phone} autocomplete="tel"
+          class="border border-rule bg-surface-raised px-3 py-2.5 text-ink" />
+      </label>
+
+      <label class="grid gap-1.5">
+        <span class="font-label text-[0.6875rem] uppercase tracking-[0.14em] text-ink-muted">{copy.contact.labels.topic}</span>
+        <select name={demo ? undefined : field.topic} required class="border border-rule bg-surface-raised px-3 py-2.5 text-ink">
+          <option value="">{copy.contact.topicPlaceholder}</option>
+          {services.map((service) => {
+            const data = locale === 'es' ? service.es : service.en;
+            return <option value={service.key}>{data.title}</option>;
+          })}
+        </select>
+      </label>
+
+      <label class="grid gap-1.5">
+        <span class="font-label text-[0.6875rem] uppercase tracking-[0.14em] text-ink-muted">{copy.contact.labels.message}</span>
+        <textarea name={demo ? undefined : field.message} rows="4" maxlength="600" required aria-describedby="contact-message-hint"
+          class="border border-rule bg-surface-raised px-3 py-2.5 text-ink"></textarea>
+        <span id="contact-message-hint" class="text-xs leading-relaxed text-ink-muted">{copy.contact.messageHint}</span>
+      </label>
+
+      {/* Read by assistive tech as part of the submit button's accessible
+          description (aria-describedby), not just placed nearby — a screen
+          reader user tabbing to Send hears it, not only sighted users who see
+          it sitting above the button. */}
+      <p id="contact-disclaimer" class="border-l-2 border-accent pl-3 text-xs leading-relaxed text-ink-muted">
+        {copy.contact.disclaimer}
+      </p>
+
+      <button type="submit" aria-describedby="contact-disclaimer"
+        class="justify-self-start bg-accent px-6 py-3 font-label text-xs uppercase tracking-[0.1em] text-accent-ink">
+        {copy.contact.submit}
+      </button>
+    </form>
+  </div>
+</section>

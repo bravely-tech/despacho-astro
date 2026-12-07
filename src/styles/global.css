@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Single source for the sticky header's height. Header.astro sets its own
+   height from this, and every scroll-mt-[var(--header-h)] target consumes
+   the same value — so the two can't drift apart the way a repeated "69px"
+   comment did. 640px matches Tailwind's default `sm` breakpoint; if that
+   breakpoint is ever customized, update this query to match. */
+:root {
+  --header-h: 73px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --header-h: 69px;
+  }
+}
+
+/* Focus is a token so each theme can tune it against its own surface;
+   the browser default blue fails contrast on Chambers' warm paper. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
